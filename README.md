@@ -1,6 +1,8 @@
 # ElemixLab ⚛️
 
-An interactive chemistry web app featuring a **118-element Periodic Table**, **Drag-to-Chain Molecule Lab**, **Animated Reaction Bench**, and **Solo & Multiplayer Group Chemistry Quiz** — built with zero external dependencies.
+**Live App:** https://elemixlab.isaiahmadigan.workers.dev
+
+An interactive chemistry web app featuring a **118-element Periodic Table**, **Drag-to-Chain Molecule Lab**, **Animated Reaction Bench**, and **Solo & Multiplayer Group Chemistry Quiz** — hosted on **Cloudflare Workers** (Static Assets, SQLite Durable Objects, and Workers AI) and also runnable locally with zero external dependencies.
 
 ## Features
 
@@ -15,7 +17,7 @@ An interactive chemistry web app featuring a **118-element Periodic Table**, **D
   - **25 Real Chemical Reactions** with live 60fps canvas effects (fizz, flames, sparks, precipitates, foam, smoke, color shifts), room-temperature auto-reactions, interactive **🔥 Heat** and **⚡ Spark** triggers, procedural Web Audio sound effects, and a Mystery Reaction Log.
 
 ### 2. Solo & Group Chemistry Quiz (Endless AI Question Engine)
-- **Endless Non-Repeating Question Bank**: Combines optional live **Gemini AI (`gemini-4-hydrogen`)** question generation with a built-in **1,400+ question procedural synthesizer** across all 118 elements, 100 compounds, and 25 reactions, backed by persistent anti-repeat memory (`localStorage`, up to 300 recently asked questions avoided).
+- **Endless Non-Repeating Question Bank**: Powered out of the box on Cloudflare by **Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`)**, with optional **Gemini AI (`gemini-4-hydrogen`)** support and a built-in **1,759+ question procedural synthesizer** across all 118 elements, 100 compounds, and 25 reactions, backed by persistent anti-repeat memory (`localStorage`, up to 300 recently asked questions avoided).
 - **7 Selectable Categories**: Periodic Table Symbols, Create Compounds (hands-on periodic table builder), What Does It Create?, Atomic Mass & Neutrons, Protons & Atomic Number, Electrons & Shells, and Chemical Bonds.
 - **4 Difficulty Levels**: Easy, Medium, Hard, and Mixed.
 - **Solo Mode**: 10-question quizzes with score breakdown, topic mastery chart, and a dedicated **Work on What You Got Wrong** practice mode with concept hints.
@@ -39,12 +41,23 @@ Then open **http://localhost:8844/** in your browser.
 
 *(Note: The Molecule Lab, Reaction Bench, and Solo Quiz also work offline by opening `index.html` directly; running `server.py` enables live multiplayer Group Quiz rooms across tabs and devices on your network.)*
 
+## Cloudflare Workers Deployment
+
+ElemixLab is configured for **Cloudflare Workers** in [`cloudflare.config.ts`](cloudflare.config.ts) and [`src/worker.js`](src/worker.js):
+
+- **Workers Static Assets** serves `index.html`, `css/`, `data/`, and `js/` globally from the edge.
+- **SQLite Durable Objects (`QuizRoom`)** coordinate one isolated instance per 6-character multiplayer room code with automatic 6-hour alarm cleanup.
+- **Workers AI (`AI`)** powers live endless AI question generation out of the box, with optional `GEMINI_API_KEY` secret support for `gemini-4-hydrogen`.
+
 ## Project Structure
 
 ```text
 elemixlab/
 ├── index.html          # Main app entry point
-├── server.py           # Zero-dependency Python HTTP & Group Quiz room server
+├── cloudflare.config.ts# Cloudflare Workers configuration (cf CLI)
+├── src/
+│   └── worker.js       # Cloudflare Worker + SQLite QuizRoom Durable Object + AI handler
+├── server.py           # Zero-dependency local Python HTTP & Group Quiz room server
 ├── css/
 │   └── styles.css      # Responsive laboratory UI styling
 ├── data/
