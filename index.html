@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElemixLab — Interactive Periodic Table, Molecule Builder & Chemistry Quiz</title>
+  <link rel="stylesheet" href="css/styles.css?v=12" />
+</head>
+<body>
+  <header class="app-header" id="top-nav">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" data-nav="home" aria-label="ElemixLab Home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+            <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="#38bdf8" stroke-width="1.6" transform="rotate(28 18 18)"/>
+            <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="#c084fc" stroke-width="1.6" transform="rotate(-28 18 18)"/>
+            <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="#2dd4bf" stroke-width="1.6" transform="rotate(90 18 18)"/>
+            <circle cx="18" cy="18" r="3.6" fill="#f8fafc"/>
+          </svg>
+        </span>
+        <span class="brand-name">Elemix<strong>Lab</strong></span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button type="button" class="nav-tab active" data-nav="home">Home</button>
+        <button type="button" class="nav-tab" data-nav="lab">⚛ Molecule Lab</button>
+        <button type="button" class="nav-tab" data-nav="quiz">📝 Quiz</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- HOME / TWO-OPTION LAUNCHER -->
+    <section id="view-home" class="home-view">
+      <div class="home-hero">
+        <div class="hero-kicker">INTERACTIVE CHEMISTRY STUDIO</div>
+        <h1>Explore the Elements. <span class="gradient-text">Build Real Molecules.</span></h1>
+        <p class="hero-lead">
+          Choose a mode below to synthesize compounds from all 118 elements on the periodic table, or test your chemistry knowledge in an interactive 10-question quiz with personalized practice.
+        </p>
+      </div>
+
+      <div class="mode-cards-grid">
+        <!-- OPTION 1: INTERACTIVE PERIODIC TABLE & MOLECULE LAB -->
+        <button type="button" class="mode-card mode-card-lab" id="card-open-lab">
+          <div class="mode-card-visual">
+            <svg viewBox="0 0 280 120" class="mode-preview-svg" aria-hidden="true">
+              <!-- H2O preview -->
+              <line x1="72" y1="48" x2="38" y2="82" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="72" y1="48" x2="106" y2="82" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="72" cy="48" r="20" fill="#ef4444"/>
+              <text x="72" y="54" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">O</text>
+              <circle cx="38" cy="82" r="14" fill="#e2e8f0"/>
+              <text x="38" y="87" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">H</text>
+              <circle cx="106" cy="82" r="14" fill="#e2e8f0"/>
+              <text x="106" y="87" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">H</text>
+              <!-- Arrow -->
+              <text x="142" y="66" text-anchor="middle" fill="#94a3b8" font-size="18">⇄</text>
+              <!-- CO2 preview -->
+              <line x1="176" y1="56" x2="212" y2="56" stroke="#2dd4bf" stroke-width="2.5"/>
+              <line x1="176" y1="64" x2="212" y2="64" stroke="#2dd4bf" stroke-width="2.5"/>
+              <line x1="212" y1="56" x2="248" y2="56" stroke="#2dd4bf" stroke-width="2.5"/>
+              <line x1="212" y1="64" x2="248" y2="64" stroke="#2dd4bf" stroke-width="2.5"/>
+              <circle cx="212" cy="60" r="18" fill="#64748b"/>
+              <text x="212" y="65" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">C</text>
+              <circle cx="172" cy="60" r="15" fill="#ef4444"/>
+              <text x="172" y="65" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">O</text>
+              <circle cx="252" cy="60" r="15" fill="#ef4444"/>
+              <text x="252" y="65" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">O</text>
+            </svg>
+          </div>
+
+          <div class="mode-card-body">
+            <div class="mode-badge-row">
+              <span class="mode-number">Option 01</span>
+              <span class="mode-stat-pill" id="home-discovery-badge">0 / 33 Compounds Discovered</span>
+            </div>
+            <h2>Interactive Periodic Table &amp; Molecule Lab</h2>
+            <p>
+              Grab any of the 118 elements into the synthesis chamber. Watch atoms automatically bond into compounds like Water (H₂O) and Carbon Dioxide (CO₂), swap elements in-place to transform molecules, and inspect bond science &amp; geometry.
+            </p>
+            <ul class="mode-highlights">
+              <li>Drag-and-drop bonding + drag onto an atom to swap &amp; transform</li>
+              <li>Real-time covalent, double, triple &amp; ionic bond visualization</li>
+              <li>Clear bond science, periodic table insights, lone pairs &amp; Bohr models</li>
+            </ul>
+            <span class="mode-cta">Open Molecule Lab →</span>
+          </div>
+        </button>
+
+        <!-- OPTION 2: 10-QUESTION CHEMISTRY QUIZ -->
+        <button type="button" class="mode-card mode-card-quiz" id="card-open-quiz">
+          <div class="mode-card-visual">
+            <div class="quiz-preview-chips">
+              <div class="q-chip"><span class="q-dot cyan"></span>Symbols &amp; Elements</div>
+              <div class="q-chip"><span class="q-dot violet"></span>Protons, Neutrons &amp; e⁻</div>
+              <div class="q-chip"><span class="q-dot teal"></span>Covalent &amp; Ionic Bonds</div>
+              <div class="q-chip"><span class="q-dot amber"></span>Build on Periodic Table</div>
+            </div>
+          </div>
+
+          <div class="mode-card-body">
+            <div class="mode-badge-row">
+              <span class="mode-number">Option 02</span>
+            </div>
+            <h2>Chemistry Quiz Studio</h2>
+            <p>
+              Choose your favorite chemistry categories — from periodic table symbols and atomic mass to building compounds — pick Easy, Medium, Hard, or Mixed difficulty, then review and master anything you miss.
+            </p>
+            <ul class="mode-highlights">
+              <li>Play Solo or host/join a live Group Quiz with a 6-character code</li>
+              <li>Endless AI &amp; 1,400+ procedural non-repeating question engine</li>
+              <li>Live leaderboard + “Work on What You Got Wrong” practice mode</li>
+            </ul>
+            <span class="mode-cta">Customize &amp; Start Quiz →</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- MODE 1: INTERACTIVE PERIODIC TABLE & MOLECULE LAB -->
+    <section id="view-lab" class="lab-view hidden"></section>
+
+    <!-- MODE 2: 10-QUESTION CHEMISTRY QUIZ -->
+    <section id="view-quiz" class="quiz-view hidden"></section>
+  </main>
+
+  <!-- Data & Application Scripts (classic scripts so it runs via HTTP server OR direct file:// open!) -->
+  <script src="data/elements.js?v=10"></script>
+  <script src="data/compounds.js?v=10"></script>
+  <script src="data/reactions.js?v=10"></script>
+  <script src="data/quiz.js?v=12"></script>
+  <script src="js/builder.js?v=10"></script>
+  <script src="js/periodicTable.js?v=10"></script>
+  <script src="js/reactionBench.js?v=10"></script>
+  <script src="js/labView.js?v=10"></script>
+  <script src="js/groupQuiz.js?v=12"></script>
+  <script src="js/quizView.js?v=12"></script>
+  <script src="js/app.js?v=13"></script>
+</body>
+</html>

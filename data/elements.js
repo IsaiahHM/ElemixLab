@@ -1,0 +1,176 @@
+(function () {
+  window.ChemLab = window.ChemLab || {};
+
+  // Category metadata for styling, filtering, and explanations
+  const CATEGORY_META = {
+    'reactive-nonmetal': { label: 'Reactive Nonmetal', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.14)', border: 'rgba(56, 189, 248, 0.45)' },
+    'halogen': { label: 'Halogen', color: '#2dd4bf', bg: 'rgba(45, 212, 191, 0.14)', border: 'rgba(45, 212, 191, 0.45)' },
+    'noble-gas': { label: 'Noble Gas', color: '#c084fc', bg: 'rgba(192, 132, 252, 0.14)', border: 'rgba(192, 132, 252, 0.45)' },
+    'alkali-metal': { label: 'Alkali Metal', color: '#fb7185', bg: 'rgba(251, 113, 133, 0.14)', border: 'rgba(251, 113, 133, 0.45)' },
+    'alkaline-earth': { label: 'Alkaline Earth', color: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)', border: 'rgba(251, 146, 60, 0.45)' },
+    'metalloid': { label: 'Metalloid', color: '#facc15', bg: 'rgba(250, 204, 21, 0.14)', border: 'rgba(250, 204, 21, 0.45)' },
+    'transition-metal': { label: 'Transition Metal', color: '#60a5fa', bg: 'rgba(96, 165, 250, 0.12)', border: 'rgba(96, 165, 250, 0.38)' },
+    'post-transition': { label: 'Post-Transition Metal', color: '#4ade80', bg: 'rgba(74, 222, 128, 0.13)', border: 'rgba(74, 222, 128, 0.40)' },
+    'lanthanide': { label: 'Lanthanide', color: '#f472b6', bg: 'rgba(244, 114, 182, 0.13)', border: 'rgba(244, 114, 182, 0.38)' },
+    'actinide': { label: 'Actinide', color: '#e879f9', bg: 'rgba(232, 121, 249, 0.13)', border: 'rgba(232, 121, 249, 0.38)' }
+  };
+
+  // Compact table: [number, symbol, name, mass, category, row, col, group, period, en, state, shells, cpk, summary]
+  const RAW_ELEMENTS = [
+    [1,'H','Hydrogen',1.008,'reactive-nonmetal',1,1,1,1,2.20,'Gas',[1],'#e2e8f0','The lightest and most abundant element in the universe; forms covalent bonds with nonmetals.'],
+    [2,'He','Helium',4.0026,'noble-gas',1,18,18,1,null,'Gas',[2],'#d8b4fe','A completely inert noble gas with a full 2-electron outer shell (duet).'],
+    [3,'Li','Lithium',6.94,'alkali-metal',2,1,1,2,0.98,'Solid',[2,1],'#fb7185','The lightest metal; eagerly donates its 1 valence electron to form +1 ionic bonds.'],
+    [4,'Be','Beryllium',9.0122,'alkaline-earth',2,2,2,2,1.57,'Solid',[2,2],'#fdba74','A stiff, lightweight alkaline earth metal with 2 valence electrons.'],
+    [5,'B','Boron',10.81,'metalloid',2,13,13,2,2.04,'Solid',[2,3],'#fde047','A hard metalloid with 3 valence electrons used in borosilicate lab glass.'],
+    [6,'C','Carbon',12.011,'reactive-nonmetal',2,14,14,2,2.55,'Solid',[2,4],'#64748b','The backbone of organic chemistry; its 4 valence electrons form single, double, and triple covalent bonds.'],
+    [7,'N','Nitrogen',14.007,'reactive-nonmetal',2,15,15,2,3.04,'Gas',[2,5],'#3b82f6','Makes up 78% of Earth’s atmosphere as N₂ held together by a strong triple covalent bond.'],
+    [8,'O','Oxygen',15.999,'reactive-nonmetal',2,16,16,2,3.44,'Gas',[2,6],'#ef4444','Highly electronegative nonmetal needing 2 electrons to complete its octet; essential for water and respiration.'],
+    [9,'F','Fluorine',18.998,'halogen',2,17,17,2,3.98,'Gas',[2,7],'#2dd4bf','The most electronegative element on the periodic table; fiercely attracts 1 electron to fill its outer shell.'],
+    [10,'Ne','Neon',20.180,'noble-gas',2,18,18,2,null,'Gas',[2,8],'#c084fc','An unreactive noble gas with a complete 8-electron octet; glows bright orange-red in discharge tubes.'],
+    [11,'Na','Sodium',22.990,'alkali-metal',3,1,1,3,0.93,'Solid',[2,8,1],'#a855f7','Soft, reactive alkali metal that readily transfers its single outer electron to form Na⁺ ions.'],
+    [12,'Mg','Magnesium',24.305,'alkaline-earth',3,2,2,3,1.31,'Solid',[2,8,2],'#fb923c','Bright, lightweight metal with 2 valence electrons; burns intensely in oxygen to form MgO.'],
+    [13,'Al','Aluminum',26.982,'post-transition',3,13,13,3,1.61,'Solid',[2,8,3],'#94a3b8','Abundant lightweight metal that forms a protective Al₂O₃ oxide layer in air.'],
+    [14,'Si','Silicon',28.085,'metalloid',3,14,14,3,1.90,'Solid',[2,8,4],'#eab308','Semiconductor metalloid in Group 14 with 4 valence electrons; bonds with oxygen to form quartz (SiO₂).'],
+    [15,'P','Phosphorus',30.974,'reactive-nonmetal',3,15,15,3,2.19,'Solid',[2,8,5],'#f97316','Reactive nonmetal with 5 valence electrons; crucial in DNA backbones and ATP energy molecules.'],
+    [16,'S','Sulfur',32.06,'reactive-nonmetal',3,16,16,3,2.58,'Solid',[2,8,6],'#facc15','Yellow nonmetal directly below Oxygen in Group 16; has 6 valence electrons and forms similar compounds.'],
+    [17,'Cl','Chlorine',35.45,'halogen',3,17,17,3,3.16,'Gas',[2,8,7],'#22c55e','Reactive halogen with 7 valence electrons; gains 1 electron from sodium to make table salt (NaCl).'],
+    [18,'Ar','Argon',39.948,'noble-gas',3,18,18,3,null,'Gas',[2,8,8],'#a78bfa','Third-most abundant gas in Earth’s atmosphere; chemically inert thanks to its filled valence octet.'],
+    [19,'K','Potassium',39.098,'alkali-metal',4,1,1,4,0.82,'Solid',[2,8,8,1],'#f43f5e','Highly reactive alkali metal essential for nerve signals; forms +1 ionic salts like KCl and KI.'],
+    [20,'Ca','Calcium',40.078,'alkaline-earth',4,2,2,4,1.00,'Solid',[2,8,8,2],'#fb923c','Essential for bones and shells; loses 2 valence electrons to form Ca²⁺ ionic compounds.'],
+    [21,'Sc','Scandium',44.956,'transition-metal',4,3,3,4,1.36,'Solid',[2,8,9,2],'#60a5fa','Silvery-white transition metal used in high-strength aerospace aluminum alloys.'],
+    [22,'Ti','Titanium',47.867,'transition-metal',4,4,4,4,1.54,'Solid',[2,8,10,2],'#94a3b8','Corrosion-resistant transition metal with a high strength-to-weight ratio.'],
+    [23,'V','Vanadium',50.942,'transition-metal',4,5,5,4,1.63,'Solid',[2,8,11,2],'#60a5fa','Hard transition metal prized for toughening steel alloys.'],
+    [24,'Cr','Chromium',51.996,'transition-metal',4,6,6,4,1.66,'Solid',[2,8,13,1],'#60a5fa','Lustrous transition metal that gives stainless steel its corrosion resistance.'],
+    [25,'Mn','Manganese',54.938,'transition-metal',4,7,7,4,1.55,'Solid',[2,8,13,2],'#60a5fa','Transition metal essential for steel production and plant photosynthesis enzymes.'],
+    [26,'Fe','Iron',55.845,'transition-metal',4,8,8,4,1.83,'Solid',[2,8,14,2],'#ea580c','Magnetic transition metal forming Earth’s core; oxidizes with oxygen to produce rust (Fe₂O₃).'],
+    [27,'Co','Cobalt',58.933,'transition-metal',4,9,9,4,1.88,'Solid',[2,8,15,2],'#3b82f6','Ferromagnetic metal used in deep-blue pigments and rechargeable lithium-ion batteries.'],
+    [28,'Ni','Nickel',58.693,'transition-metal',4,10,10,4,1.91,'Solid',[2,8,16,2],'#4ade80','Corrosion-resistant transition metal widely used in alloys and catalysts.'],
+    [29,'Cu','Copper',63.546,'transition-metal',4,11,11,4,1.90,'Solid',[2,8,18,1],'#d97706','Reddish-orange ductile metal with outstanding electrical conductivity; alloys with zinc to make brass.'],
+    [30,'Zn','Zinc',65.38,'transition-metal',4,12,12,4,1.65,'Solid',[2,8,18,2],'#64748b','Bluish-silver metal used to galvanize steel and alloy with copper to form brass.'],
+    [31,'Ga','Gallium',69.723,'post-transition',4,13,13,4,1.81,'Solid',[2,8,18,3],'#4ade80','Soft metal that melts just above room temperature (29.8°C) — right in the palm of your hand.'],
+    [32,'Ge','Germanium',72.630,'metalloid',4,14,14,4,2.01,'Solid',[2,8,18,4],'#eab308','Lustrous semiconductor metalloid used in fiber optics and infrared lenses.'],
+    [33,'As','Arsenic',74.922,'metalloid',4,15,15,4,2.18,'Solid',[2,8,18,5],'#eab308','Metalloid used in gallium arsenide high-speed semiconductor chips.'],
+    [34,'Se','Selenium',78.971,'reactive-nonmetal',4,16,16,4,2.55,'Solid',[2,8,18,6],'#38bdf8','Photoconductive nonmetal whose electrical conductivity increases in light.'],
+    [35,'Br','Bromine',79.904,'halogen',4,17,17,4,2.96,'Liquid',[2,8,18,7],'#b91c1c','One of only two elements that are liquid at room temperature; a fuming red-brown halogen.'],
+    [36,'Kr','Krypton',83.798,'noble-gas',4,18,18,4,3.00,'Gas',[2,8,18,8],'#c084fc','Dense noble gas used in high-intensity photography flash lamps.'],
+    [37,'Rb','Rubidium',85.468,'alkali-metal',5,1,1,5,0.82,'Solid',[2,8,18,8,1],'#fb7185','Very soft, ultra-reactive alkali metal used in precision atomic clocks.'],
+    [38,'Sr','Strontium',87.62,'alkaline-earth',5,2,2,5,0.95,'Solid',[2,8,18,8,2],'#fb923c','Alkaline earth metal famous for producing vivid crimson flames in fireworks.'],
+    [39,'Y','Yttrium',88.906,'transition-metal',5,3,3,5,1.22,'Solid',[2,8,18,9,2],'#60a5fa','Rare-earth transition metal used in LED phosphors and YAG lasers.'],
+    [40,'Zr','Zirconium',91.224,'transition-metal',5,4,4,5,1.33,'Solid',[2,8,18,10,2],'#60a5fa','Heat-resistant transition metal used in cubic zirconia gems and nuclear cladding.'],
+    [41,'Nb','Niobium',92.906,'transition-metal',5,5,5,5,1.60,'Solid',[2,8,18,12,1],'#60a5fa','Superconducting transition metal used in MRI magnets and rocket nozzles.'],
+    [42,'Mo','Molybdenum',95.95,'transition-metal',5,6,6,5,2.16,'Solid',[2,8,18,13,1],'#60a5fa','High-melting-point metal that strengthens steel at extreme temperatures.'],
+    [43,'Tc','Technetium',98,'transition-metal',5,7,7,5,1.90,'Solid',[2,8,18,13,2],'#60a5fa','The lightest element with no stable isotopes; widely used in medical imaging.'],
+    [44,'Ru','Ruthenium',101.07,'transition-metal',5,8,8,5,2.20,'Solid',[2,8,18,15,1],'#60a5fa','Platinum-group transition metal used in wear-resistant electrical contacts.'],
+    [45,'Rh','Rhodium',102.91,'transition-metal',5,9,9,5,2.28,'Solid',[2,8,18,16,1],'#60a5fa','Rare, reflective noble metal vital in automotive catalytic converters.'],
+    [46,'Pd','Palladium',106.42,'transition-metal',5,10,10,5,2.20,'Solid',[2,8,18,18],'#60a5fa','Catalytic metal capable of absorbing hundreds of times its own volume of hydrogen gas.'],
+    [47,'Ag','Silver',107.87,'transition-metal',5,11,11,5,1.93,'Solid',[2,8,18,18,1],'#cbd5e1','Precious metal with the highest electrical and thermal conductivity of any element.'],
+    [48,'Cd','Cadmium',112.41,'transition-metal',5,12,12,5,1.69,'Solid',[2,8,18,18,2],'#60a5fa','Soft bluish-white metal historically used in NiCd batteries and vibrant pigments.'],
+    [49,'In','Indium',114.82,'post-transition',5,13,13,5,1.78,'Solid',[2,8,18,18,3],'#4ade80','Soft silvery metal used in transparent touchscreen coatings (indium tin oxide).'],
+    [50,'Sn','Tin',118.71,'post-transition',5,14,14,5,1.96,'Solid',[2,8,18,18,4],'#94a3b8','Malleable post-transition metal alloyed with copper to make bronze and used in solder.'],
+    [51,'Sb','Antimony',121.76,'metalloid',5,15,15,5,2.05,'Solid',[2,8,18,18,5],'#eab308','Lustrous gray metalloid used in flame-retardant materials and lead-acid batteries.'],
+    [52,'Te','Tellurium',127.60,'metalloid',5,16,16,5,2.10,'Solid',[2,8,18,18,6],'#eab308','Rare silvery metalloid used in thin-film cadmium telluride solar panels.'],
+    [53,'I','Iodine',126.90,'halogen',5,17,17,5,2.66,'Solid',[2,8,18,18,7],'#7c3aed','Deep violet halogen essential for thyroid hormones; forms ionic KI with potassium.'],
+    [54,'Xe','Xenon',131.29,'noble-gas',5,18,18,5,2.60,'Gas',[2,8,18,18,8],'#c084fc','Heavy noble gas used in spacecraft ion thrusters and bright cinema lamps.'],
+    [55,'Cs','Cesium',132.91,'alkali-metal',6,1,1,6,0.79,'Solid',[2,8,18,18,8,1],'#fb7185','Gold-tinted alkali metal that defines the SI second via atomic clock transitions.'],
+    [56,'Ba','Barium',137.33,'alkaline-earth',6,2,2,6,0.89,'Solid',[2,8,18,18,8,2],'#fb923c','Dense alkaline earth metal producing green fireworks and used in medical X-ray contrast.'],
+    [57,'La','Lanthanum',138.91,'lanthanide',9,4,null,6,1.10,'Solid',[2,8,18,18,9,2],'#f472b6','First element of the lanthanide series; improves high-refractive-index camera lenses.'],
+    [58,'Ce','Cerium',140.12,'lanthanide',9,5,null,6,1.12,'Solid',[2,8,18,19,9,2],'#f472b6','Most abundant rare-earth element; sparks easily in ferrocerium lighter flints.'],
+    [59,'Pr','Praseodymium',140.91,'lanthanide',9,6,null,6,1.13,'Solid',[2,8,18,21,8,2],'#f472b6','Lanthanide used in high-strength aircraft engine alloys and yellow-green welder goggles.'],
+    [60,'Nd','Neodymium',144.24,'lanthanide',9,7,null,6,1.14,'Solid',[2,8,18,22,8,2],'#f472b6','Creates the strongest permanent magnets known (Nd₂Fe₁₄B), found in speakers and wind turbines.'],
+    [61,'Pm','Promethium',145,'lanthanide',9,8,null,6,1.13,'Solid',[2,8,18,23,8,2],'#f472b6','Radioactive lanthanide used in luminous paint and miniature nuclear batteries.'],
+    [62,'Sm','Samarium',150.36,'lanthanide',9,9,null,6,1.17,'Solid',[2,8,18,24,8,2],'#f472b6','Lanthanide forming high-temperature permanent magnets with cobalt.'],
+    [63,'Eu','Europium',151.96,'lanthanide',9,10,null,6,1.20,'Solid',[2,8,18,25,8,2],'#f472b6','Reactive lanthanide prized for vivid red and blue phosphors in anti-counterfeit euro bills.'],
+    [64,'Gd','Gadolinium',157.25,'lanthanide',9,11,null,6,1.20,'Solid',[2,8,18,25,9,2],'#f472b6','Strongly paramagnetic rare-earth element widely used in MRI contrast agents.'],
+    [65,'Tb','Terbium',158.93,'lanthanide',9,12,null,6,1.20,'Solid',[2,8,18,27,8,2],'#f472b6','Silvery lanthanide that emits brilliant green fluorescence in solid-state devices.'],
+    [66,'Dy','Dysprosium',162.50,'lanthanide',9,13,null,6,1.22,'Solid',[2,8,18,28,8,2],'#f472b6','Added to neodymium magnets so electric vehicle motors stay magnetic at high heat.'],
+    [67,'Ho','Holmium',164.93,'lanthanide',9,14,null,6,1.23,'Solid',[2,8,18,29,8,2],'#f472b6','Has the highest magnetic strength of any naturally occurring element.'],
+    [68,'Er','Erbium',167.26,'lanthanide',9,15,null,6,1.24,'Solid',[2,8,18,30,8,2],'#f472b6','Pink-ion lanthanide that amplifies light signals inside transoceanic fiber-optic cables.'],
+    [69,'Tm','Thulium',168.93,'lanthanide',9,16,null,6,1.25,'Solid',[2,8,18,31,8,2],'#f472b6','Rare silvery lanthanide used in portable medical X-ray sources and surgical lasers.'],
+    [70,'Yb','Ytterbium',173.05,'lanthanide',9,17,null,6,1.10,'Solid',[2,8,18,32,8,2],'#f472b6','Used in ultra-precise optical lattice atomic clocks and fiber lasers.'],
+    [71,'Lu','Lutetium',174.97,'lanthanide',9,18,null,6,1.27,'Solid',[2,8,18,32,9,2],'#f472b6','Densest and hardest lanthanide; used in PET scan radiation detectors.'],
+    [72,'Hf','Hafnium',178.49,'transition-metal',6,4,4,6,1.30,'Solid',[2,8,18,32,10,2],'#60a5fa','Transition metal whose oxide insulates modern nanometer-scale CPU transistors.'],
+    [73,'Ta','Tantalum',180.95,'transition-metal',6,5,5,6,1.50,'Solid',[2,8,18,32,11,2],'#60a5fa','Ultra-corrosion-resistant metal essential for tiny smartphone capacitors.'],
+    [74,'W','Tungsten',183.84,'transition-metal',6,6,6,6,2.36,'Solid',[2,8,18,32,12,2],'#60a5fa','Has the highest melting point of all metals (3,422°C); symbol W comes from wolfram.'],
+    [75,'Re','Rhenium',186.21,'transition-metal',6,7,7,6,1.90,'Solid',[2,8,18,32,13,2],'#60a5fa','One of the rarest elements in Earth’s crust; used in jet turbine superalloys.'],
+    [76,'Os','Osmium',190.23,'transition-metal',6,8,8,6,2.20,'Solid',[2,8,18,32,14,2],'#60a5fa','The densest naturally occurring element on Earth (22.59 g/cm³).'],
+    [77,'Ir','Iridium',192.22,'transition-metal',6,9,9,6,2.20,'Solid',[2,8,18,32,15,2],'#60a5fa','Extremely corrosion-resistant metal abundant in asteroids; marks the dinosaur-extinction clay layer.'],
+    [78,'Pt','Platinum',195.08,'transition-metal',6,10,10,6,2.28,'Solid',[2,8,18,32,17,1],'#cbd5e1','Precious catalytic metal prized for fuel cells, jewelry, and lab electrodes.'],
+    [79,'Au','Gold',196.97,'transition-metal',6,11,11,6,2.54,'Solid',[2,8,18,32,18,1],'#f59e0b','Malleable, non-tarnishing noble metal with symbol Au from Latin aurum.'],
+    [80,'Hg','Mercury',200.59,'transition-metal',6,12,12,6,2.00,'Liquid',[2,8,18,32,18,2],'#94a3b8','The only metal that is liquid at standard room temperature; symbol Hg from hydrargyrum.'],
+    [81,'Tl','Thallium',204.38,'post-transition',6,13,13,6,1.62,'Solid',[2,8,18,32,18,3],'#4ade80','Soft gray post-transition metal used in specialized infrared optical glass.'],
+    [82,'Pb','Lead',207.2,'post-transition',6,14,14,6,2.33,'Solid',[2,8,18,32,18,4],'#64748b','Dense, malleable metal used in radiation shielding; symbol Pb from Latin plumbum.'],
+    [83,'Bi','Bismuth',208.98,'post-transition',6,15,15,6,2.02,'Solid',[2,8,18,32,18,5],'#4ade80','Forms iridescent geometric hopper crystals; the active ingredient in Pepto-Bismol.'],
+    [84,'Po','Polonium',209,'post-transition',6,16,16,6,2.00,'Solid',[2,8,18,32,18,6],'#4ade80','Intensely radioactive element discovered by Marie and Pierre Curie in 1898.'],
+    [85,'At','Astatine',210,'halogen',6,17,17,6,2.20,'Solid',[2,8,18,32,18,7],'#2dd4bf','The rarest naturally occurring element in Earth’s crust; a radioactive halogen.'],
+    [86,'Rn','Radon',222,'noble-gas',6,18,18,6,null,'Gas',[2,8,18,32,18,8],'#c084fc','Dense, radioactive noble gas produced naturally by uranium decay underground.'],
+    [87,'Fr','Francium',223,'alkali-metal',7,1,1,7,0.70,'Solid',[2,8,18,32,18,8,1],'#fb7185','Extremely rare, short-lived radioactive alkali metal at the bottom of Group 1.'],
+    [88,'Ra','Radium',226,'alkaline-earth',7,2,2,7,0.90,'Solid',[2,8,18,32,18,8,2],'#fb923c','Radioactive alkaline earth metal discovered by the Curies that glows faint blue in the dark.'],
+    [89,'Ac','Actinium',227,'actinide',10,4,null,7,1.10,'Solid',[2,8,18,32,18,9,2],'#e879f9','Silvery radioactive metal that lends its name to the actinide series.'],
+    [90,'Th','Thorium',232.04,'actinide',10,5,null,7,1.30,'Solid',[2,8,18,32,18,10,2],'#e879f9','Weakly radioactive actinide studied as an abundant future nuclear fuel.'],
+    [91,'Pa','Protactinium',231.04,'actinide',10,6,null,7,1.50,'Solid',[2,8,18,32,20,9,2],'#e879f9','Dense, scarce actinide found in trace amounts in uranium ores.'],
+    [92,'U','Uranium',238.03,'actinide',10,7,null,7,1.38,'Solid',[2,8,18,32,21,9,2],'#e879f9','Heavy radioactive actinide whose U-235 isotope powers nuclear reactors.'],
+    [93,'Np','Neptunium',237,'actinide',10,8,null,7,1.36,'Solid',[2,8,18,32,22,9,2],'#e879f9','First synthetic transuranium element, named after the planet Neptune.'],
+    [94,'Pu','Plutonium',244,'actinide',10,9,null,7,1.28,'Solid',[2,8,18,32,24,8,2],'#e879f9','Radioactive actinide whose Pu-238 isotope powers deep-space probes like Voyager and Curiosity.'],
+    [95,'Am','Americium',243,'actinide',10,10,null,7,1.30,'Solid',[2,8,18,32,25,8,2],'#e879f9','Synthetic actinide used in tiny quantities inside household ionization smoke detectors.'],
+    [96,'Cm','Curium',247,'actinide',10,11,null,7,1.30,'Solid',[2,8,18,32,25,9,2],'#e879f9','Radioactive actinide named after Marie and Pierre Curie; powers Mars rover spectrometers.'],
+    [97,'Bk','Berkelium',247,'actinide',10,12,null,7,1.30,'Solid',[2,8,18,32,27,8,2],'#e879f9','Synthetic radioactive element synthesized at UC Berkeley in 1949.'],
+    [98,'Cf','Californium',251,'actinide',10,13,null,7,1.30,'Solid',[2,8,18,32,28,8,2],'#e879f9','Potent neutron emitter used to start nuclear reactors and scan mineral ores.'],
+    [99,'Es','Einsteinium',252,'actinide',10,14,null,7,1.30,'Solid',[2,8,18,32,29,8,2],'#e879f9','Synthetic actinide named in honor of Albert Einstein.'],
+    [100,'Fm','Fermium',257,'actinide',10,15,null,7,1.30,'Solid',[2,8,18,32,30,8,2],'#e879f9','Heaviest element that can be formed by neutron bombardment of lighter elements.'],
+    [101,'Md','Mendelevium',258,'actinide',10,16,null,7,1.30,'Solid',[2,8,18,32,31,8,2],'#e879f9','Synthetic actinide honoring Dmitri Mendeleev, creator of the periodic table.'],
+    [102,'No','Nobelium',259,'actinide',10,17,null,7,1.30,'Solid',[2,8,18,32,32,8,2],'#e879f9','Short-lived synthetic actinide named after Alfred Nobel.'],
+    [103,'Lr','Lawrencium',266,'actinide',10,18,null,7,1.30,'Solid',[2,8,18,32,32,8,3],'#e879f9','Final element of the actinide series, named after cyclotron inventor Ernest Lawrence.'],
+    [104,'Rf','Rutherfordium',267,'transition-metal',7,4,4,7,null,'Solid',[2,8,18,32,32,10,2],'#60a5fa','First transactinide superheavy element, named after atomic nucleus discoverer Ernest Rutherford.'],
+    [105,'Db','Dubnium',268,'transition-metal',7,5,5,7,null,'Solid',[2,8,18,32,32,11,2],'#60a5fa','Superheavy synthetic transition metal created in particle accelerators.'],
+    [106,'Sg','Seaborgium',269,'transition-metal',7,6,6,7,null,'Solid',[2,8,18,32,32,12,2],'#60a5fa','Superheavy element named after chemist Glenn T. Seaborg.'],
+    [107,'Bh','Bohrium',270,'transition-metal',7,7,7,7,null,'Solid',[2,8,18,32,32,13,2],'#60a5fa','Synthetic element honoring quantum atomic model pioneer Niels Bohr.'],
+    [108,'Hs','Hassium',277,'transition-metal',7,8,8,7,null,'Solid',[2,8,18,32,32,14,2],'#60a5fa','Ultra-dense predicted synthetic metal synthesized in Darmstadt, Germany.'],
+    [109,'Mt','Meitnerium',278,'transition-metal',7,9,9,7,null,'Solid',[2,8,18,32,32,15,2],'#60a5fa','Synthetic superheavy element honoring nuclear fission pioneer Lise Meitner.'],
+    [110,'Ds','Darmstadtium',281,'transition-metal',7,10,10,7,null,'Solid',[2,8,18,32,32,17,1],'#60a5fa','Superheavy synthetic element with half-lives measured in seconds or less.'],
+    [111,'Rg','Roentgenium',282,'transition-metal',7,11,11,7,null,'Solid',[2,8,18,32,32,18,1],'#60a5fa','Synthetic Group 11 element named after X-ray discoverer Wilhelm Röntgen.'],
+    [112,'Cn','Copernicium',285,'transition-metal',7,12,12,7,null,'Gas',[2,8,18,32,32,18,2],'#60a5fa','Superheavy element named for astronomer Nicolaus Copernicus.'],
+    [113,'Nh','Nihonium',286,'post-transition',7,13,13,7,null,'Solid',[2,8,18,32,32,18,3],'#4ade80','First synthetic element discovered in Asia (RIKEN, Japan).'],
+    [114,'Fl','Flerovium',289,'post-transition',7,14,14,7,null,'Solid',[2,8,18,32,32,18,4],'#4ade80','Superheavy Group 14 element predicted to exhibit unusually inert behavior.'],
+    [115,'Mc','Moscovium',290,'post-transition',7,15,15,7,null,'Solid',[2,8,18,32,32,18,5],'#4ade80','Synthetic Group 15 superheavy element created by nuclear fusion.'],
+    [116,'Lv','Livermorium',293,'post-transition',7,16,16,7,null,'Solid',[2,8,18,32,32,18,6],'#4ade80','Synthetic Group 16 superheavy element honoring Lawrence Livermore National Laboratory.'],
+    [117,'Ts','Tennessine',294,'halogen',7,17,17,7,null,'Solid',[2,8,18,32,32,18,7],'#2dd4bf','Second-heaviest known element, placed at the bottom of the halogen group.'],
+    [118,'Og','Oganesson',294,'noble-gas',7,18,18,7,null,'Solid',[2,8,18,32,32,18,8],'#c084fc','Heaviest known element (atomic number 118), completing Period 7 of the periodic table.']
+  ];
+
+  const ELEMENTS = RAW_ELEMENTS.map((e) => {
+    const [number, symbol, name, mass, category, row, col, group, period, en, state, shells, cpk, summary] = e;
+    const valence = shells[shells.length - 1];
+    const neutrons = Math.round(mass) - number;
+    return {
+      number,
+      symbol,
+      name,
+      mass,
+      massNumber: Math.round(mass),
+      neutrons,
+      category,
+      row,
+      col,
+      group,
+      period,
+      en,
+      state,
+      shells,
+      valence,
+      cpk,
+      summary
+    };
+  });
+
+  const ELEMENT_BY_SYMBOL = {};
+  const ELEMENT_BY_NUMBER = {};
+  ELEMENTS.forEach((el) => {
+    ELEMENT_BY_SYMBOL[el.symbol] = el;
+    ELEMENT_BY_NUMBER[el.number] = el;
+  });
+
+  window.ChemLab.CATEGORY_META = CATEGORY_META;
+  window.ChemLab.ELEMENTS = ELEMENTS;
+  window.ChemLab.ELEMENT_BY_SYMBOL = ELEMENT_BY_SYMBOL;
+  window.ChemLab.ELEMENT_BY_NUMBER = ELEMENT_BY_NUMBER;
+})();
