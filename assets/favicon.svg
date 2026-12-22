@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bgGlow" cx="35%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#142341"/>
+      <stop offset="55%" stop-color="#0b1326"/>
+      <stop offset="100%" stop-color="#070c18"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bgGlow)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="24" fill="url(#coreGlow)"/>
+  <g transform="translate(32 32)">
+    <ellipse cx="0" cy="0" rx="22" ry="9.5" fill="none" stroke="#38bdf8" stroke-width="2.6" transform="rotate(28)"/>
+    <ellipse cx="0" cy="0" rx="22" ry="9.5" fill="none" stroke="#c084fc" stroke-width="2.6" transform="rotate(-28)"/>
+    <ellipse cx="0" cy="0" rx="22" ry="9.5" fill="none" stroke="#2dd4bf" stroke-width="2.6" transform="rotate(90)"/>
+    <circle cx="0" cy="0" r="5.4" fill="#f8fafc"/>
+  </g>
+</svg>
