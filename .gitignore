@@ -15,3 +15,9 @@ venv/
 .idea/
 *.swp
 *.swo
+
+# Cloudflare Builds
+node_modules/
+public/
+.cf/
+.wrangler/
