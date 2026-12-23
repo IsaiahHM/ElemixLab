@@ -12,7 +12,6 @@ export default defineConfig({
     },
     exports: {
       QuizRoom: exports.durableObject({
-        state: "live",
         storage: "sqlite",
       }),
     },
