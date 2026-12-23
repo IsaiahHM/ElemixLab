@@ -4130,6 +4130,25 @@ button {
 }
 
 /* =========================================================
+   FOOTER / COPYRIGHT
+   ========================================================= */
+.app-footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(7, 12, 24, 0.55);
+}
+
+.footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 22px 22px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* =========================================================
    RESPONSIVE ADJUSTMENTS
    ========================================================= */
 @media (max-width: 1024px) {
